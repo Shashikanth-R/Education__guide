@@ -5,9 +5,9 @@ import { Inter } from 'next/font/google';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-    title: 'LocalBiz - Find Local Businesses Near You',
-    description: 'Discover schools, hospitals, restaurants, and more local businesses in your area. Reviews, ratings, and contact information all in one place.',
-    keywords: 'local business, directory, schools, hospitals, restaurants, reviews, ratings',
+    title: 'EducationGuide - Find the Best Schools & Educational Institutions Near You',
+    description: 'Discover top-rated schools, kindergartens, preschools, and educational centers in your area. Read reviews, check facilities, and make informed decisions for your child\'s education.',
+    keywords: 'schools, kindergartens, preschools, education, educational institutions, student reviews, school ratings, best schools',
 };
 
 export default function RootLayout({

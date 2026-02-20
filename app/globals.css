@@ -165,6 +165,15 @@
     animation: gradient-shift 6s ease infinite;
 }
 
+@keyframes bounce-slow {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-16px) scale(1.05); }
+}
+
+.animate-bounce-slow {
+    animation: bounce-slow 3s ease-in-out infinite;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 10px;

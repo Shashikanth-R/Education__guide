@@ -1,45 +1,55 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Search, MapPin, Filter, Star, Phone, Mail, ChevronLeft, Heart } from 'lucide-react';
-import { searchBusinesses, getCategoriesWithCounts, isFavorite, addToFavorites, removeFromFavorites } from '@/lib/storage';
+import { Search, MapPin, Filter, Star, Phone, ChevronLeft, Heart } from 'lucide-react';
+import { searchBusinesses, isFavorite, addToFavorites, removeFromFavorites } from '@/lib/api';
+import { CATEGORIES } from '@/lib/constants';
 import { Business } from '@/lib/types';
 import { isBusinessOpen } from '@/lib/utils';
+import Logo from '@/components/Logo';
 
-export default function SearchPage() {
+function SearchContent() {
     const searchParams = useSearchParams();
     const [results, setResults] = useState<Business[]>([]);
     const [query, setQuery] = useState(searchParams?.get('query') || '');
     const [location, setLocation] = useState(searchParams?.get('location') || '');
     const [selectedCategory, setSelectedCategory] = useState(searchParams?.get('category') || '');
     const [minRating, setMinRating] = useState<number>(0);
-    const [categories, setCategories] = useState<any[]>([]);
     const [favorites, setFavorites] = useState<Set<string>>(new Set());
+    const [loading, setLoading] = useState(false);
+
+    const categories = CATEGORIES;
 
     useEffect(() => {
-        setCategories(getCategoriesWithCounts());
         performSearch();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const performSearch = () => {
-        const filters: any = {};
-        if (query) filters.query = query;
-        if (location) filters.location = location;
-        if (selectedCategory) filters.category = selectedCategory;
-        if (minRating > 0) filters.rating = minRating;
+    const performSearch = async () => {
+        setLoading(true);
+        try {
+            const filters: any = {};
+            if (query) filters.query = query;
+            if (location) filters.location = location;
+            if (selectedCategory) filters.category = selectedCategory;
+            if (minRating > 0) filters.rating = minRating;
 
-        const searchResults = searchBusinesses(filters);
-        setResults(searchResults);
+            const searchResults = await searchBusinesses(filters);
+            setResults(searchResults);
 
-        // Update favorites
-        const favSet = new Set<string>();
-        searchResults.forEach(b => {
-            if (isFavorite(b.id)) favSet.add(b.id);
-        });
-        setFavorites(favSet);
+            // Update favorites
+            const favSet = new Set<string>();
+            searchResults.forEach((b: Business) => {
+                if (isFavorite(b.id)) favSet.add(b.id);
+            });
+            setFavorites(favSet);
+        } catch (err) {
+            console.error('Search failed:', err);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const toggleFavorite = (businessId: string) => {
@@ -59,16 +69,11 @@ export default function SearchPage() {
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Header */}
-            <header className="bg-white shadow-sm">
-                <div className="container mx-auto px-4 py-4">
+            <header className="bg-white shadow-sm sticky top-0 z-50">
+                <div className="container mx-auto px-4 py-3">
                     <div className="flex items-center justify-between">
-                        <Link href="/" className="flex items-center space-x-2">
-                            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                                <span className="text-white font-bold text-xl">L</span>
-                            </div>
-                            <span className="text-2xl font-bold gradient-text">LocalBiz</span>
-                        </Link>
-                        <Link href="/" className="text-blue-600 hover:text-blue-700 flex items-center">
+                        <Logo size="md" linked={true} glow={false} />
+                        <Link href="/" className="text-blue-600 hover:text-blue-700 flex items-center text-sm font-medium">
                             <ChevronLeft className="w-4 h-4 mr-1" />
                             Back to Home
                         </Link>
@@ -84,7 +89,7 @@ export default function SearchPage() {
                             <Search className="text-gray-400 mr-3" size={20} />
                             <input
                                 type="text"
-                                placeholder="Search..."
+                                placeholder="Search for schools, kindergartens..."
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 className="flex-1 outline-none"
@@ -94,7 +99,7 @@ export default function SearchPage() {
                             <MapPin className="text-gray-400 mr-3" size={20} />
                             <input
                                 type="text"
-                                placeholder="Location..."
+                                placeholder="City or Area..."
                                 value={location}
                                 onChange={(e) => setLocation(e.target.value)}
                                 className="flex-1 outline-none"
@@ -145,7 +150,7 @@ export default function SearchPage() {
                 {/* Results */}
                 <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800">
-                        {results.length} Results Found
+                        {results.length} Schools Found
                         {selectedCategory && (
                             <span className="text-blue-600 ml-2">
                                 in {categories.find(c => c.id === selectedCategory)?.name}
@@ -164,7 +169,16 @@ export default function SearchPage() {
                                 key={business.id}
                                 className="bg-white rounded-xl shadow-md hover:shadow-xl transition overflow-hidden group"
                             >
-                                <div className="h-48 bg-gradient-to-br from-blue-400 to-purple-500 relative">
+                                <div className="h-48 relative overflow-hidden">
+                                    {business.coverImage ? (
+                                        <img
+                                            src={business.coverImage}
+                                            alt={business.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500" />
+                                    )}
                                     {business.verified && (
                                         <div className="absolute top-3 left-3 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
                                             ✓ Verified
@@ -234,5 +248,13 @@ export default function SearchPage() {
                 )}
             </div>
         </div>
+    );
+}
+
+export default function SearchPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><p className="text-gray-500">Loading search...</p></div>}>
+            <SearchContent />
+        </Suspense>
     );
 }

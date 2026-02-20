@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Mail, MapPin, Phone, Clock, ChevronLeft, Send } from 'lucide-react';
-import { addContact } from '@/lib/storage';
+import { Mail, Phone, ChevronLeft, Send } from 'lucide-react';
+import { addContact } from '@/lib/api';
 
 export default function ContactPage() {
     const [formData, setFormData] = useState({
@@ -13,14 +13,21 @@ export default function ContactPage() {
         message: '',
     });
     const [submitted, setSubmitted] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        addContact(formData);
-        setSubmitted(true);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-
-        setTimeout(() => setSubmitted(false), 5000);
+        setLoading(true);
+        try {
+            await addContact(formData);
+            setSubmitted(true);
+            setFormData({ name: '', email: '', subject: '', message: '' });
+            setTimeout(() => setSubmitted(false), 5000);
+        } catch (err) {
+            console.error('Failed to submit contact:', err);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -36,8 +43,8 @@ export default function ContactPage() {
 
             <div className="container mx-auto px-4 py-12 max-w-6xl">
                 <div className="text-center mb-12">
-                    <h1 className="text-4xl font-bold mb-4">Contact Us</h1>
-                    <p className="text-xl text-gray-600">Have questions? We'd love to hear from you.</p>
+                    <h1 className="text-4xl font-bold mb-4">Book your slots now!</h1>
+                    <p className="text-xl text-gray-600">Contact Us</p>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-8">
@@ -114,50 +121,31 @@ export default function ContactPage() {
                             <div className="space-y-6">
                                 <div className="flex items-start">
                                     <div className="bg-blue-100 p-3 rounded-lg mr-4">
+                                        <Phone className="w-6 h-6 text-blue-600" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-semibold mb-1">Mobile No.</h3>
+                                        <p className="text-gray-600">1311 5133</p>
+                                        <p className="text-gray-600">3352 9555</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start">
+                                    <div className="bg-blue-100 p-3 rounded-lg mr-4">
                                         <Mail className="w-6 h-6 text-blue-600" />
                                     </div>
                                     <div>
                                         <h3 className="font-semibold mb-1">Email</h3>
-                                        <p className="text-gray-600">contact@localbiz.com</p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start">
-                                    <div className="bg-blue-100 p-3 rounded-lg mr-4">
-                                        <Phone className="w-6 h-6 text-blue-600" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-semibold mb-1">Phone</h3>
-                                        <p className="text-gray-600">+91 98765 43210</p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start">
-                                    <div className="bg-blue-100 p-3 rounded-lg mr-4">
-                                        <MapPin className="w-6 h-6 text-blue-600" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-semibold mb-1">Address</h3>
-                                        <p className="text-gray-600">123 Business Street<br />Bangalore, Karnataka 560001</p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start">
-                                    <div className="bg-blue-100 p-3 rounded-lg mr-4">
-                                        <Clock className="w-6 h-6 text-blue-600" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-semibold mb-1">Office Hours</h3>
-                                        <p className="text-gray-600">Monday - Friday: 9:00 AM - 6:00 PM<br />Saturday: 10:00 AM - 4:00 PM</p>
+                                        <p className="text-gray-600">Media@educationguide.com</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl shadow-lg p-8 text-white">
-                            <h3 className="text-2xl font-bold mb-4">Need Immediate Help?</h3>
-                            <p className="mb-6 opacity-90">For urgent inquiries, please call us directly or email our support team.</p>
-                            <a href="tel:+919876543210" className="inline-block bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition">
+                            <h3 className="text-2xl font-bold mb-4">Book Your Slot Now!</h3>
+                            <p className="mb-6 opacity-90">Call us directly or drop us an email — we'd love to have you on board.</p>
+                            <a href="tel:13115133" className="inline-block bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition">
                                 Call Now
                             </a>
                         </div>

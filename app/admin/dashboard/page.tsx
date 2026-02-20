@@ -14,7 +14,8 @@ import {
     Plus,
     Settings,
 } from 'lucide-react';
-import { isAdminAuthenticated, adminLogout, getAnalytics, getAllContacts } from '@/lib/storage';
+import { isAdminAuthenticated, adminLogout, getAnalytics, getAllContacts } from '@/lib/api';
+import Logo from '@/components/Logo';
 
 export default function AdminDashboardPage() {
     const router = useRouter();
@@ -27,11 +28,16 @@ export default function AdminDashboardPage() {
             return;
         }
 
-        const data = getAnalytics();
-        setAnalytics(data);
-
-        const contacts = getAllContacts();
-        setUnreadContacts(contacts.filter(c => !c.read).length);
+        (async () => {
+            try {
+                const data = await getAnalytics();
+                setAnalytics(data);
+                const contacts = await getAllContacts();
+                setUnreadContacts(contacts.filter((c: any) => !c.read).length);
+            } catch (err) {
+                console.error('Failed to load dashboard:', err);
+            }
+        })();
     }, [router]);
 
     const handleLogout = () => {
@@ -45,9 +51,9 @@ export default function AdminDashboardPage() {
         <div className="min-h-screen bg-gray-100">
             {/* Sidebar */}
             <div className="fixed left-0 top-0 h-full w-64 bg-gray-900 text-white p-6">
-                <div className="mb-8">
-                    <h1 className="text-2xl font-bold">LocalBiz Admin</h1>
-                    <p className="text-gray-400 text-sm mt-1">Dashboard</p>
+                <div className="mb-8 pb-6 border-b border-gray-700">
+                    <Logo size="sm" linked={true} className="brightness-0 invert" />
+                    <p className="text-gray-400 text-xs mt-2 uppercase tracking-widest font-semibold">Admin Panel</p>
                 </div>
 
                 <nav className="space-y-2">

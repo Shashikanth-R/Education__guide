@@ -15,9 +15,9 @@ export default function AboutPage() {
 
             <div className="container mx-auto px-4 py-12 max-w-4xl">
                 <div className="text-center mb-16">
-                    <h1 className="text-5xl font-bold mb-6">About LocalBiz</h1>
+                    <h1 className="text-5xl font-bold mb-6">About EducationGuide</h1>
                     <p className="text-xl text-gray-600">
-                        Your trusted partner in discovering the best local businesses
+                        Your trusted partner in finding the best educational institutions for your children
                     </p>
                 </div>
 
@@ -25,18 +25,33 @@ export default function AboutPage() {
                     <h2 className="text-3xl font-bold mb-6">Our Story</h2>
                     <div className="prose prose-lg max-w-none text-gray-700 space-y-4">
                         <p>
-                            LocalBiz was founded with a simple mission: to connect people with the best local businesses in their area.
-                            We understand that finding trustworthy services—whether it's a school for your children, a hospital for your family,
-                            or a restaurant for a special occasion—can be overwhelming.
+                            EducationGuide was founded with a simple mission: to help parents find the best educational institutions for their children.
+                            We understand that choosing a school or kindergarten—whether it's for your toddler's first preschool experience or your child's
+                            primary education—is one of the most important decisions you'll make as a parent.
                         </p>
                         <p>
-                            That's why we created a platform that makes it easy to discover, compare, and connect with local businesses.
-                            Our comprehensive directory features verified businesses, authentic reviews, and detailed information to help you
-                            make informed decisions.
+                            That's why we created a platform that makes it easy to discover, compare, and connect with schools and educational centers.
+                            Our comprehensive directory features verified institutions, authentic reviews from other parents, and detailed information to help you
+                            make confident, informed decisions about your child's education.
                         </p>
                         <p>
-                            Today, LocalBiz serves thousands of users and hundreds of businesses, helping communities thrive through better
-                            connections and informed choices.
+                            Today, EducationGuide serves thousands of parents and hundreds of educational institutions, helping communities thrive through better
+                            educational choices and stronger connections between schools and families.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-lg p-8 md:p-12 mb-12">
+                    <h2 className="text-3xl font-bold mb-6">Education Guide</h2>
+                    <div className="prose prose-lg max-w-none text-gray-700 space-y-4">
+                        <p>
+                            The Education Guide is a flagship publication by <strong>GPH Global Ventures</strong>, under its parent company <strong>Ain Al Khaleej</strong>, dedicated to promoting educational awareness and delivering insightful coverage of schools, universities, and academic institutions across <strong>Bahrain</strong> and the <strong>Kingdom of Saudi Arabia</strong>.
+                        </p>
+                        <p>
+                            Published quarterly in both print and digital formats, the Education Guide has earned a strong reputation as a trusted reference for parents, students, educators, and key decision-makers. Building on the outstanding success of the 2022, 2023, 2024, and 2025 editions, the upcoming <strong>Education Guide 2026</strong> continues this momentum, achieving consistently high readership and engagement.
+                        </p>
+                        <p>
+                            The Guide is strategically distributed among high-income communities, influential stakeholders, and decision-making audiences, with targeted circulation across <strong>Bahrain</strong> and the <strong>KSA Navy Base</strong>, ensuring premium visibility and maximum impact for participating institutions.
                         </p>
                     </div>
                 </div>
@@ -48,7 +63,7 @@ export default function AboutPage() {
                         </div>
                         <h3 className="text-xl font-bold mb-3">Our Mission</h3>
                         <p className="text-gray-600">
-                            To empower communities by connecting them with trusted local businesses through accurate information and genuine reviews.
+                            To empower parents and educators by connecting them with quality educational institutions through accurate information and genuine reviews from families.
                         </p>
                     </div>
 
@@ -58,7 +73,7 @@ export default function AboutPage() {
                         </div>
                         <h3 className="text-xl font-bold mb-3">Our Community</h3>
                         <p className="text-gray-600">
-                            Thousands of users and hundreds of businesses working together to build stronger local communities.
+                            Thousands of parents and hundreds of schools working together to build better educational opportunities for children.
                         </p>
                     </div>
 
@@ -76,11 +91,11 @@ export default function AboutPage() {
                 <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl shadow-lg p-12 text-center text-white">
                     <h2 className="text-3xl font-bold mb-4">Join Our Community</h2>
                     <p className="text-lg mb-8 opacity-90">
-                        Whether you're looking for services or want to list your business, we're here to help.
+                        Whether you're looking for the perfect school for your child or want to list your institution, we're here to help.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <Link href="/search" className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition">
-                            Browse Businesses
+                            Browse Schools
                         </Link>
                         <Link href="/contact" className="bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white/10 transition">
                             Contact Us

@@ -12,7 +12,7 @@ import {
     isFavorite,
     addToFavorites,
     removeFromFavorites
-} from '@/lib/storage';
+} from '@/lib/api';
 import { Business, Review } from '@/lib/types';
 import { isBusinessOpen, formatWorkingHours } from '@/lib/utils';
 
@@ -23,24 +23,31 @@ export default function BusinessDetailPage() {
     const [reviews, setReviews] = useState<Review[]>([]);
     const [newReview, setNewReview] = useState({ userName: '', rating: 5, comment: '' });
     const [favorite, setFavorite] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
         if (params?.id) {
             const id = params.id as string;
-            const biz = getBusinessById(id);
-
-            if (biz) {
-                setBusiness(biz);
-                incrementViewCount(id);
-                setReviews(getReviewsByBusinessId(id));
-                setFavorite(isFavorite(id));
-            }
+            (async () => {
+                try {
+                    const biz = await getBusinessById(id);
+                    if (biz) {
+                        setBusiness(biz);
+                        await incrementViewCount(id);
+                        const revs = await getReviewsByBusinessId(id);
+                        setReviews(revs);
+                        setFavorite(isFavorite(id));
+                    }
+                } finally {
+                    setLoading(false);
+                }
+            })();
         }
     }, [params]);
 
     const toggleFavorite = () => {
         if (!business) return;
-
         if (favorite) {
             removeFromFavorites(business.id);
             setFavorite(false);
@@ -50,24 +57,27 @@ export default function BusinessDetailPage() {
         }
     };
 
-    const handleSubmitReview = (e: React.FormEvent) => {
+    const handleSubmitReview = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!business || !newReview.userName || !newReview.comment) return;
-
-        const review = addReview({
-            businessId: business.id,
-            userName: newReview.userName,
-            rating: newReview.rating,
-            comment: newReview.comment,
-        });
-
-        setReviews([review, ...reviews]);
-        setNewReview({ userName: '', rating: 5, comment: '' });
-
-        // Refresh business data to update rating
-        const updated = getBusinessById(business.id);
-        if (updated) setBusiness(updated);
+        setSubmitting(true);
+        try {
+            const review = await addReview({
+                businessId: business.id,
+                userName: newReview.userName,
+                rating: newReview.rating,
+                comment: newReview.comment,
+            });
+            setReviews([review, ...reviews]);
+            setNewReview({ userName: '', rating: 5, comment: '' });
+            // Refresh business data to update rating
+            const updated = await getBusinessById(business.id);
+            if (updated) setBusiness(updated);
+        } finally {
+            setSubmitting(false);
+        }
     };
+
 
     if (!business) {
         return (
@@ -100,9 +110,18 @@ export default function BusinessDetailPage() {
             <div className="container mx-auto px-4 py-8 max-w-6xl">
                 {/* Hero Section */}
                 <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
-                    <div className="h-64 md:h-96 bg-gradient-to-br from-blue-500 to-purple-600 relative">
+                    <div className="h-64 md:h-96 relative overflow-hidden">
+                        {business.coverImage ? (
+                            <img
+                                src={business.coverImage}
+                                alt={business.name}
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600" />
+                        )}
                         {business.verified && (
-                            <div className="absolute top-4 left-4 bg-green-500  text-white px-4 py-2 rounded-full font-semibold flex items-center">
+                            <div className="absolute top-4 left-4 bg-green-500 text-white px-4 py-2 rounded-full font-semibold flex items-center">
                                 ✓ Verified Business
                             </div>
                         )}
@@ -131,8 +150,8 @@ export default function BusinessDetailPage() {
                                             <Star
                                                 key={i}
                                                 className={`w-5 h-5 ${i < Math.floor(business.rating)
-                                                        ? 'text-yellow-400 fill-current'
-                                                        : 'text-gray-300'
+                                                    ? 'text-yellow-400 fill-current'
+                                                    : 'text-gray-300'
                                                     }`}
                                             />
                                         ))}

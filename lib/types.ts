@@ -19,6 +19,7 @@ export interface Business {
         city: string;
     };
     images: string[];
+    coverImage?: string; // Base64 encoded image or URL
     workingHours: WorkingHours[];
     priceRange: '$' | '$$' | '$$$' | '$$$$';
     featured: boolean;
@@ -35,6 +36,7 @@ export interface Category {
     icon: string;
     description: string;
     count: number;
+    image?: string; // Optional background image path (from /public)
 }
 
 export interface Review {

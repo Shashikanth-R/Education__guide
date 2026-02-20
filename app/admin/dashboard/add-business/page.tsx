@@ -3,13 +3,17 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { isAdminAuthenticated, addBusiness, getCategoriesWithCounts } from '@/lib/storage';
-import { DEFAULT_WORKING_HOURS, PRICE_RANGES } from '@/lib/constants';
-import { ChevronLeft, Plus, Save } from 'lucide-react';
+import { isAdminAuthenticated, addBusiness } from '@/lib/api';
+import { CATEGORIES, DEFAULT_WORKING_HOURS, PRICE_RANGES } from '@/lib/constants';
+import { validateImageFile, compressImage } from '@/lib/imageUtils';
+import { ChevronLeft, Save, Upload, X } from 'lucide-react';
 
 export default function AddBusinessPage() {
     const router = useRouter();
-    const [categories, setCategories] = useState<any[]>([]);
+    const categories = CATEGORIES;
+    const [imagePreview, setImagePreview] = useState<string>('');
+    const [imageError, setImageError] = useState<string>('');
+    const [isCompressing, setIsCompressing] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
         category: '',
@@ -23,6 +27,7 @@ export default function AddBusinessPage() {
         priceRange: '$$' as any,
         featured: false,
         verified: false,
+        coverImage: '',
     });
 
     useEffect(() => {
@@ -30,33 +35,67 @@ export default function AddBusinessPage() {
             router.push('/admin');
             return;
         }
-        setCategories(getCategoriesWithCounts());
     }, [router]);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setImageError('');
+        const validation = validateImageFile(file);
+
+        if (!validation.valid) {
+            setImageError(validation.error || 'Invalid image');
+            return;
+        }
+
+        try {
+            setIsCompressing(true);
+            const compressed = await compressImage(file);
+            setImagePreview(compressed);
+            setFormData({ ...formData, coverImage: compressed });
+        } catch (error) {
+            setImageError('Failed to process image. Please try another file.');
+            console.error(error);
+        } finally {
+            setIsCompressing(false);
+        }
+    };
+
+    const removeImage = () => {
+        setImagePreview('');
+        setFormData({ ...formData, coverImage: '' });
+        setImageError('');
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        addBusiness({
-            name: formData.name,
-            category: formData.category,
-            description: formData.description,
-            phone: formData.phone,
-            email: formData.email,
-            address: formData.address,
-            location: {
-                latitude: formData.latitude,
-                longitude: formData.longitude,
-                city: formData.city,
-            },
-            images: [],
-            workingHours: DEFAULT_WORKING_HOURS,
-            priceRange: formData.priceRange,
-            featured: formData.featured,
-            verified: formData.verified,
-        });
-
-        alert('Business added successfully!');
-        router.push('/admin/dashboard/manage');
+        try {
+            await addBusiness({
+                name: formData.name,
+                category: formData.category,
+                description: formData.description,
+                phone: formData.phone,
+                email: formData.email,
+                address: formData.address,
+                location: {
+                    latitude: formData.latitude,
+                    longitude: formData.longitude,
+                    city: formData.city,
+                },
+                images: [],
+                coverImage: formData.coverImage || undefined,
+                workingHours: DEFAULT_WORKING_HOURS,
+                priceRange: formData.priceRange,
+                featured: formData.featured,
+                verified: formData.verified,
+            });
+            alert('School/Institution added successfully!');
+            router.push('/admin/dashboard/manage');
+        } catch (err) {
+            alert('Failed to add school. Please try again.');
+            console.error(err);
+        }
     };
 
     return (
@@ -64,7 +103,7 @@ export default function AddBusinessPage() {
             {/* Sidebar */}
             <div className="fixed left-0 top-0 h-full w-64 bg-gray-900 text-white p-6">
                 <div className="mb-8">
-                    <h1 className="text-2xl font-bold">LocalBiz Admin</h1>
+                    <h1 className="text-2xl font-bold">EducationGuide Admin</h1>
                 </div>
                 <Link href="/admin/dashboard" className="flex items-center px-4 py-3 hover:bg-gray-800 rounded-lg transition">
                     <ChevronLeft className="w-5 h-5 mr-3" />
@@ -76,15 +115,59 @@ export default function AddBusinessPage() {
             <div className="ml-64 p-8">
                 <div className="max-w-4xl">
                     <div className="mb-8">
-                        <h2 className="text-3xl font-bold text-gray-800">Add New Business</h2>
-                        <p className="text-gray-600 mt-1">Fill in the details to add a new business listing</p>
+                        <h2 className="text-3xl font-bold text-gray-800">Add New School/Institution</h2>
+                        <p className="text-gray-600 mt-1">Fill in the details to add a new educational institution listing</p>
                     </div>
 
                     <div className="bg-white rounded-xl shadow-md p-8">
                         <form onSubmit={handleSubmit} className="space-y-6">
+                            {/* Image Upload Section */}
+                            <div>
+                                <label className="block text-sm font-medium mb-2">School Cover Image</label>
+                                {!imagePreview ? (
+                                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition">
+                                        <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                                        <p className="text-gray-600 mb-2">Click to upload or drag and drop</p>
+                                        <p className="text-sm text-gray-500 mb-4">JPG, PNG or WebP (max 2MB)</p>
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/jpg,image/png,image/webp"
+                                            onChange={handleImageUpload}
+                                            className="hidden"
+                                            id="image-upload"
+                                            disabled={isCompressing}
+                                        />
+                                        <label
+                                            htmlFor="image-upload"
+                                            className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg cursor-pointer hover:bg-blue-700 transition"
+                                        >
+                                            {isCompressing ? 'Processing...' : 'Choose Image'}
+                                        </label>
+                                    </div>
+                                ) : (
+                                    <div className="relative">
+                                        <img
+                                            src={imagePreview}
+                                            alt="Preview"
+                                            className="w-full h-64 object-cover rounded-lg"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={removeImage}
+                                            className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition"
+                                        >
+                                            <X className="w-5 h-5" />
+                                        </button>
+                                    </div>
+                                )}
+                                {imageError && (
+                                    <p className="text-red-500 text-sm mt-2">{imageError}</p>
+                                )}
+                            </div>
+
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-sm font-medium mb-2">Business Name *</label>
+                                    <label className="block text-sm font-medium mb-2">School/Institution Name *</label>
                                     <input
                                         type="text"
                                         value={formData.name}
@@ -170,7 +253,7 @@ export default function AddBusinessPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-2">Price Range</label>
+                                <label className="block text-sm font-medium mb-2">Fee Range</label>
                                 <select
                                     value={formData.priceRange}
                                     onChange={(e) => setFormData({ ...formData, priceRange: e.target.value as any })}
@@ -190,7 +273,7 @@ export default function AddBusinessPage() {
                                         onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
                                         className="w-5 h-5 text-blue-600"
                                     />
-                                    <span className="ml-2 font-medium">Featured Business</span>
+                                    <span className="ml-2 font-medium">Featured School</span>
                                 </label>
 
                                 <label className="flex items-center">
@@ -200,7 +283,7 @@ export default function AddBusinessPage() {
                                         onChange={(e) => setFormData({ ...formData, verified: e.target.checked })}
                                         className="w-5 h-5 text-blue-600"
                                     />
-                                    <span className="ml-2 font-medium">Verified Business</span>
+                                    <span className="ml-2 font-medium">Verified School</span>
                                 </label>
                             </div>
 
@@ -210,7 +293,7 @@ export default function AddBusinessPage() {
                                     className="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-semibold flex items-center justify-center"
                                 >
                                     <Save className="w-5 h-5 mr-2" />
-                                    Add Business
+                                    Add School/Institution
                                 </button>
                                 <button
                                     type="button"

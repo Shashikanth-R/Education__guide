@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft, Mail, Trash2, Check } from 'lucide-react';
-import { isAdminAuthenticated, getAllContacts, markContactAsRead, deleteContact } from '@/lib/storage';
+import { isAdminAuthenticated, getAllContacts, markContactAsRead, deleteContact } from '@/lib/api';
 import { ContactSubmission } from '@/lib/types';
 import { formatDate } from '@/lib/utils';
 
@@ -20,18 +20,19 @@ export default function ContactsPage() {
         loadContacts();
     }, [router]);
 
-    const loadContacts = () => {
-        setContacts(getAllContacts().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    const loadContacts = async () => {
+        const data = await getAllContacts();
+        setContacts(data.sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime()));
     };
 
-    const handleMarkRead = (id: string) => {
-        markContactAsRead(id);
+    const handleMarkRead = async (id: string) => {
+        await markContactAsRead(id);
         loadContacts();
     };
 
-    const handleDelete = (id: string) => {
+    const handleDelete = async (id: string) => {
         if (confirm('Are you sure you want to delete this message?')) {
-            deleteContact(id);
+            await deleteContact(id);
             loadContacts();
         }
     };

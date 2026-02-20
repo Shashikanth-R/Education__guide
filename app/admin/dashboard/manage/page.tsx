@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft, Trash2, Star, Edit } from 'lucide-react';
-import { isAdminAuthenticated, getAllBusinesses, deleteBusiness } from '@/lib/storage';
+import { isAdminAuthenticated, getAllBusinesses, deleteBusiness } from '@/lib/api';
 import { Business } from '@/lib/types';
 
 export default function ManageBusinessesPage() {
@@ -20,13 +20,14 @@ export default function ManageBusinessesPage() {
         loadBusinesses();
     }, [router]);
 
-    const loadBusinesses = () => {
-        setBusinesses(getAllBusinesses());
+    const loadBusinesses = async () => {
+        const data = await getAllBusinesses();
+        setBusinesses(data);
     };
 
-    const handleDelete = (id: string, name: string) => {
+    const handleDelete = async (id: string, name: string) => {
         if (confirm(`Are you sure you want to delete "${name}"?`)) {
-            deleteBusiness(id);
+            await deleteBusiness(id);
             loadBusinesses();
         }
     };
@@ -41,7 +42,7 @@ export default function ManageBusinessesPage() {
             {/* Sidebar */}
             <div className="fixed left-0 top-0 h-full w-64 bg-gray-900 text-white p-6">
                 <div className="mb-8">
-                    <h1 className="text-2xl font-bold">LocalBiz Admin</h1>
+                    <h1 className="text-2xl font-bold">EducationGuide Admin</h1>
                 </div>
                 <Link href="/admin/dashboard" className="flex items-center px-4 py-3 hover:bg-gray-800 rounded-lg transition">
                     <ChevronLeft className="w-5 h-5 mr-3" />
@@ -52,15 +53,15 @@ export default function ManageBusinessesPage() {
             {/* Main Content */}
             <div className="ml-64 p-8">
                 <div className="mb-8">
-                    <h2 className="text-3xl font-bold text-gray-800">Manage Businesses</h2>
-                    <p className="text-gray-600 mt-1">View, edit, and delete business listings</p>
+                    <h2 className="text-3xl font-bold text-gray-800">Manage Schools</h2>
+                    <p className="text-gray-600 mt-1">View, edit, and delete school listings</p>
                 </div>
 
                 {/* Search */}
                 <div className="bg-white rounded-xl shadow-md p-6 mb-6">
                     <input
                         type="text"
-                        placeholder="Search businesses..."
+                        placeholder="Search schools..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full border-2 border-gray-200 rounded-lg px-4 py-3 outline-none focus:border-blue-500"
@@ -73,7 +74,7 @@ export default function ManageBusinessesPage() {
                         <table className="w-full">
                             <thead className="bg-gray-50">
                                 <tr>
-                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Business</th>
+                                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">School</th>
                                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Category</th>
                                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Rating</th>
                                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Views</th>
@@ -118,9 +119,9 @@ export default function ManageBusinessesPage() {
                                         <td className="px-6 py-4">
                                             <div className="flex justify-end gap-2">
                                                 <Link
-                                                    href={`/business/${business.id}`}
+                                                    href={`/admin/dashboard/edit/${business.id}`}
                                                     className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                                                    title="View"
+                                                    title="Edit"
                                                 >
                                                     <Edit className="w-5 h-5" />
                                                 </Link>
@@ -141,13 +142,13 @@ export default function ManageBusinessesPage() {
 
                     {filteredBusinesses.length === 0 && (
                         <div className="text-center py-12 text-gray-500">
-                            No businesses found
+                            No schools found
                         </div>
                     )}
                 </div>
 
                 <div className="mt-6 text-gray-600 text-sm">
-                    Showing {filteredBusinesses.length} of {businesses.length} businesses
+                    Showing {filteredBusinesses.length} of {businesses.length} schools
                 </div>
             </div>
         </div>

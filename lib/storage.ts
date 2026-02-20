@@ -4,18 +4,29 @@ import { Business, Review, ContactSubmission, Analytics, SearchFilters } from '.
 import { SAMPLE_BUSINESSES, CATEGORIES } from './constants';
 import { generateId } from './utils';
 
-// Storage keys
+// Storage keys for education guide
 const STORAGE_KEYS = {
-    BUSINESSES: 'justdial_businesses',
-    REVIEWS: 'justdial_reviews',
-    FAVORITES: 'justdial_favorites',
-    CONTACTS: 'justdial_contacts',
-    ADMIN_AUTH: 'justdial_admin',
+    BUSINESSES: 'eduguide_schools',
+    REVIEWS: 'eduguide_reviews',
+    FAVORITES: 'eduguide_favorites',
+    CONTACTS: 'eduguide_contacts',
+    ADMIN_AUTH: 'eduguide_admin',
+    DATA_VERSION: 'eduguide_data_version',
 };
+
+// Increment this whenever SAMPLE_BUSINESSES changes to force a refresh
+const DATA_VERSION = '4';
 
 // Initialize storage with sample data
 export function initializeStorage() {
     if (typeof window === 'undefined') return;
+
+    // If data version changed, clear businesses so fresh data is loaded
+    const storedVersion = localStorage.getItem(STORAGE_KEYS.DATA_VERSION);
+    if (storedVersion !== DATA_VERSION) {
+        localStorage.removeItem(STORAGE_KEYS.BUSINESSES);
+        localStorage.setItem(STORAGE_KEYS.DATA_VERSION, DATA_VERSION);
+    }
 
     const existingBusinesses = localStorage.getItem(STORAGE_KEYS.BUSINESSES);
     if (!existingBusinesses) {

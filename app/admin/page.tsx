@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, ChevronLeft } from 'lucide-react';
-import { isAdminAuthenticated, setAdminAuth } from '@/lib/storage';
+import { isAdminAuthenticated, setAdminAuth } from '@/lib/api';
 import { ADMIN_PASSWORD } from '@/lib/constants';
+import Logo from '@/components/Logo';
 
 export default function AdminLoginPage() {
     const router = useRouter();
@@ -25,7 +26,7 @@ export default function AdminLoginPage() {
             setAdminAuth(true);
             router.push('/admin/dashboard');
         } else {
-            setError('Incorrect password. Try: admin123');
+            setError('Incorrect password. Please try again.');
             setPassword('');
         }
     };
@@ -41,11 +42,15 @@ export default function AdminLoginPage() {
 
             <div className="bg-white rounded-2xl shadow-2xl p-8 md:p-12 w-full max-w-md">
                 <div className="text-center mb-8">
-                    <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Lock className="w-8 h-8 text-blue-600" />
+                    {/* Brand Logo */}
+                    <div className="flex justify-center mb-5">
+                        <Logo size="xl" linked={false} glow={true} />
                     </div>
-                    <h1 className="text-3xl font-bold text-gray-800 mb-2">Admin Login</h1>
-                    <p className="text-gray-600">Enter your password to access the admin dashboard</p>
+                    <div className="bg-blue-100 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Lock className="w-7 h-7 text-blue-600" />
+                    </div>
+                    <h1 className="text-2xl font-bold text-gray-800 mb-1">Admin Login</h1>
+                    <p className="text-gray-500 text-sm">Enter your password to access the dashboard</p>
                 </div>
 
                 {error && (
@@ -75,9 +80,7 @@ export default function AdminLoginPage() {
                     </button>
                 </form>
 
-                <div className="mt-6 pt-6 border-t text-center text-sm text-gray-600">
-                    <p>Demo Password: <code className="bg-gray-100 px-2 py-1 rounded">admin123</code></p>
-                </div>
+
             </div>
         </div>
     );

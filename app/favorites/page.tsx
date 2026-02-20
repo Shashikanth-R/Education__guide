@@ -3,19 +3,20 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Heart, Star, MapPin, Phone, ChevronLeft } from 'lucide-react';
-import { getFavoriteBusinesses, removeFromFavorites } from '@/lib/storage';
+import { getFavoriteBusinesses, removeFromFavorites } from '@/lib/api';
 import { Business } from '@/lib/types';
 
 export default function FavoritesPage() {
     const [favorites, setFavorites] = useState<Business[]>([]);
 
     useEffect(() => {
-        setFavorites(getFavoriteBusinesses());
+        getFavoriteBusinesses().then(setFavorites);
     }, []);
 
-    const handleRemove = (id: string) => {
+    const handleRemove = async (id: string) => {
         removeFromFavorites(id);
-        setFavorites(getFavoriteBusinesses());
+        const updated = await getFavoriteBusinesses();
+        setFavorites(updated);
     };
 
     return (
@@ -39,7 +40,17 @@ export default function FavoritesPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {favorites.map((business) => (
                             <div key={business.id} className="bg-white rounded-xl shadow-md hover:shadow-xl transition overflow-hidden">
-                                <div className="h-48 bg-gradient-to-br from-blue-400 to-purple-500"></div>
+                                <div className="h-48 relative overflow-hidden">
+                                    {business.coverImage ? (
+                                        <img
+                                            src={business.coverImage}
+                                            alt={business.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500" />
+                                    )}
+                                </div>
                                 <div className="p-5">
                                     <Link href={`/business/${business.id}`}>
                                         <h3 className="font-bold text-lg text-gray-800 mb-2 hover:text-blue-600 transition">
