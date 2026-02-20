@@ -1,0 +1,341 @@
+import { Category, Business, WorkingHours } from './types';
+
+// Admin credentials (for demo purposes)
+export const ADMIN_PASSWORD = 'admin123';
+
+// Categories with icons
+export const CATEGORIES: Category[] = [
+    {
+        id: 'restaurants',
+        name: 'Restaurants',
+        icon: '🍽️',
+        description: 'Restaurants, cafes, and dining options',
+        count: 0,
+    },
+    {
+        id: 'doctors',
+        name: 'Doctors',
+        icon: '👨‍⚕️',
+        description: 'Medical practitioners and clinics',
+        count: 0,
+    },
+    {
+        id: 'hospitals',
+        name: 'Hospitals',
+        icon: '🏥',
+        description: 'Hospitals and healthcare facilities',
+        count: 0,
+    },
+    {
+        id: 'car-hire',
+        name: 'Car Hire',
+        icon: '🚗',
+        description: 'Car rental and vehicle hire services',
+        count: 0,
+    },
+    {
+        id: 'travel',
+        name: 'Travel',
+        icon: '✈️',
+        description: 'Travel agencies and tour operators',
+        count: 0,
+    },
+    {
+        id: 'beauty',
+        name: 'Beauty',
+        icon: '💄',
+        description: 'Beauty parlours and salons',
+        count: 0,
+    },
+    {
+        id: 'wedding-planning',
+        name: 'Wedding Planning',
+        icon: '💒',
+        description: 'Wedding planners and event management',
+        count: 0,
+    },
+    {
+        id: 'gyms',
+        name: 'Gyms',
+        icon: '💪',
+        description: 'Fitness centers and sports facilities',
+        count: 0,
+    },
+    {
+        id: 'schools',
+        name: 'Schools',
+        icon: '🎓',
+        description: 'Educational institutions and learning centers',
+        count: 0,
+    },
+    {
+        id: 'packers-movers',
+        name: 'Packers & Movers',
+        icon: '📦',
+        description: 'Relocation and moving services',
+        count: 0,
+    },
+    {
+        id: 'repairs-services',
+        name: 'Repairs & Services',
+        icon: '🔧',
+        description: 'Home repairs and maintenance services',
+        count: 0,
+    },
+    {
+        id: 'rent-hire',
+        name: 'Rent or Hire',
+        icon: '🏠',
+        description: 'Rental equipment and hire services',
+        count: 0,
+    },
+    {
+        id: 'jobs',
+        name: 'Jobs',
+        icon: '💼',
+        description: 'Job consultants and placement services',
+        count: 0,
+    },
+    {
+        id: 'loans',
+        name: 'Loans',
+        icon: '💰',
+        description: 'Loan providers and financial assistance',
+        count: 0,
+    },
+    {
+        id: 'real-estate',
+        name: 'Real Estate',
+        icon: '🏘️',
+        description: 'Property dealers and real estate agents',
+        count: 0,
+    },
+    {
+        id: 'pg-hostel',
+        name: 'PG/Hostel',
+        icon: '🛏️',
+        description: 'Paying guest and hostel accommodations',
+        count: 0,
+    },
+    {
+        id: 'hotels',
+        name: 'Hotels',
+        icon: '🏨',
+        description: 'Hotels and accommodation services',
+        count: 0,
+    },
+    {
+        id: 'shops',
+        name: 'Shops',
+        icon: '🛍️',
+        description: 'Retail stores and shopping centers',
+        count: 0,
+    },
+    {
+        id: 'electronics',
+        name: 'Electronics',
+        icon: '📱',
+        description: 'Electronic goods and mobile shops',
+        count: 0,
+    },
+    {
+        id: 'banks',
+        name: 'Banks',
+        icon: '🏦',
+        description: 'Banking and ATM services',
+        count: 0,
+    },
+    {
+        id: 'b2b',
+        name: 'B2B Suppliers',
+        icon: '🏢',
+        description: 'Business-to-business suppliers',
+        count: 0,
+    },
+    {
+        id: 'education',
+        name: 'Education',
+        icon: '📚',
+        description: 'Coaching and tutoring centers',
+        count: 0,
+    },
+];
+
+// Default working hours template
+export const DEFAULT_WORKING_HOURS: WorkingHours[] = [
+    { day: 'Monday', open: '09:00', close: '18:00', isClosed: false },
+    { day: 'Tuesday', open: '09:00', close: '18:00', isClosed: false },
+    { day: 'Wednesday', open: '09:00', close: '18:00', isClosed: false },
+    { day: 'Thursday', open: '09:00', close: '18:00', isClosed: false },
+    { day: 'Friday', open: '09:00', close: '18:00', isClosed: false },
+    { day: 'Saturday', open: '09:00', close: '14:00', isClosed: false },
+    { day: 'Sunday', open: '00:00', close: '00:00', isClosed: true },
+];
+
+// Price range options
+export const PRICE_RANGES = [
+    { value: '$', label: 'Budget Friendly (₹)' },
+    { value: '$$', label: 'Moderate (₹₹)' },
+    { value: '$$$', label: 'Expensive (₹₹₹)' },
+    { value: '$$$$', label: 'Premium (₹₹₹₹)' },
+];
+
+// Sample businesses for demo
+export const SAMPLE_BUSINESSES: Business[] = [
+    {
+        id: '1',
+        name: 'Green Valley International School',
+        category: 'schools',
+        description: 'Premier educational institution offering CBSE curriculum with state-of-the-art facilities and experienced faculty.',
+        phone: '9876543210',
+        email: 'info@greenvalley.edu',
+        address: '123 MG Road, Bangalore',
+        location: {
+            latitude: 12.9716,
+            longitude: 77.5946,
+            city: 'Bangalore',
+        },
+        images: ['/placeholder-school.jpg'],
+        workingHours: [
+            ...DEFAULT_WORKING_HOURS.slice(0, 5).map(h => ({ ...h, open: '08:00', close: '16:00' })),
+            { day: 'Saturday', open: '08:00', close: '12:00', isClosed: false },
+            { day: 'Sunday', open: '00:00', close: '00:00', isClosed: true },
+        ],
+        priceRange: '$$$',
+        featured: true,
+        verified: true,
+        rating: 4.5,
+        reviewCount: 128,
+        createdAt: new Date().toISOString(),
+        viewCount: 1245,
+    },
+    {
+        id: '2',
+        name: 'City Care Hospital',
+        category: 'hospitals',
+        description: 'Multi-specialty hospital with 24/7 emergency services, advanced diagnostic facilities, and experienced medical staff.',
+        phone: '9876543211',
+        email: 'contact@citycare.in',
+        address: '456 Brigade Road, Bangalore',
+        location: {
+            latitude: 12.9697,
+            longitude: 77.5978,
+            city: 'Bangalore',
+        },
+        images: ['/placeholder-hospital.jpg'],
+        workingHours: Array(7).fill(null).map((_, i) => ({
+            day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i],
+            open: '00:00',
+            close: '23:59',
+            isClosed: false,
+        })),
+        priceRange: '$$',
+        featured: true,
+        verified: true,
+        rating: 4.7,
+        reviewCount: 342,
+        createdAt: new Date().toISOString(),
+        viewCount: 2341,
+    },
+    {
+        id: '3',
+        name: 'Spice Garden Restaurant',
+        category: 'restaurants',
+        description: 'Authentic Indian cuisine with a modern twist. Family-friendly atmosphere and excellent service.',
+        phone: '9876543212',
+        email: 'info@spicegarden.com',
+        address: '789 Indiranagar, Bangalore',
+        location: {
+            latitude: 12.9784,
+            longitude: 77.6408,
+            city: 'Bangalore',
+        },
+        images: ['/placeholder-restaurant.jpg'],
+        workingHours: [
+            ...DEFAULT_WORKING_HOURS.slice(0, 7).map(h => ({ ...h, open: '11:00', close: '23:00', isClosed: false })),
+        ],
+        priceRange: '$$',
+        featured: false,
+        verified: true,
+        rating: 4.3,
+        reviewCount: 89,
+        createdAt: new Date().toISOString(),
+        viewCount: 876,
+    },
+    {
+        id: '4',
+        name: 'Quick Rent Car Hire',
+        category: 'car-hire',
+        description: 'Self-drive and chauffeur-driven car rental services. Wide range of vehicles from hatchbacks to luxury cars.',
+        phone: '9876543213',
+        email: 'bookings@quickrent.com',
+        address: '321 Airport Road, Bangalore',
+        location: {
+            latitude: 12.9500,
+            longitude: 77.6500,
+            city: 'Bangalore',
+        },
+        images: [],
+        workingHours: DEFAULT_WORKING_HOURS,
+        priceRange: '$$',
+        featured: false,
+        verified: true,
+        rating: 4.2,
+        reviewCount: 67,
+        createdAt: new Date().toISOString(),
+        viewCount: 543,
+    },
+    {
+        id: '5',
+        name: 'Dream Destinations Travel',
+        category: 'travel',
+        description: 'Complete travel solutions including tour packages, flight bookings, and visa assistance.',
+        phone: '9876543214',
+        email: 'tours@dreamdest.com',
+        address: '555 Commercial Street, Bangalore',
+        location: {
+            latitude: 12.9833,
+            longitude: 77.6085,
+            city: 'Bangalore',
+        },
+        images: [],
+        workingHours: DEFAULT_WORKING_HOURS,
+        priceRange: '$$$',
+        featured: true,
+        verified: true,
+        rating: 4.6,
+        reviewCount: 234,
+        createdAt: new Date().toISOString(),
+        viewCount: 1876,
+    },
+];
+
+// FAQ Data
+export const FAQ_DATA = [
+    {
+        category: 'General',
+        questions: [
+            {
+                question: 'How do I search for businesses?',
+                answer: 'Use the search bar on the homepage to search by business name, category, or location. You can also browse by categories or use advanced filters.',
+            },
+            {
+                question: 'Is the service free to use?',
+                answer: 'Yes, our directory is completely free for users to search and explore businesses.',
+            },
+        ],
+    },
+    {
+        category: 'For Business Owners',
+        questions: [
+            {
+                question: 'How can I list my business?',
+                answer: 'Contact our admin team through the contact form, and we will help you get your business listed on our platform.',
+            },
+            {
+                question: 'Can I update my business information?',
+                answer: 'Yes, reach out to our support team with your business details and required changes.',
+            },
+        ],
+    },
+];
